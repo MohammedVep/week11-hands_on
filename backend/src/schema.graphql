@@ -1,0 +1,68 @@
+"""A user account of the application."""
+type User {
+  id: Int!
+  "User's unique email address."
+  email: String!
+  username: String!
+  firstName: String!
+  lastName: String!
+  phoneNumber: String
+  createdAt: String!
+  updatedAt: String!
+  age: Int @deprecated(reason: "Information not collected anymore. Will be removed on 2026-12-31")
+  "All reviews written by this user."
+  reviews: [Review!]!
+}
+
+"""A specific review written by a user."""
+type Review {
+  id: Int!
+  reviewTime: String!
+  "The body (content) of the review."
+  reviewText: String!
+  "Whether the review is publicly visible or set as a draft."
+  published: Boolean!
+  "User that created the review."
+  author: User
+}
+
+type Query {
+  "Returns all users."
+  users: [User!]!
+
+  "Returns a single user by ID, or null if not found."
+  user(id: Int!): User
+
+  "Returns all unpublished reviews for a given user."
+  userDrafts(userId: Int!): [Review!]!
+
+  """
+  Returns all published reviews.
+  Supports optional full-text search, pagination (skip/take),
+  and ordering by reviewTime (asc/desc).
+  """
+  reviews(searchString: String, skip: Int, take: Int, orderBy: String): [Review!]!
+
+  "Returns a single review by ID."
+  review(id: Int!): Review
+}
+
+type Mutation {
+  """
+  Creates a new user.
+  Unique field: email.
+  Optional fields: phoneNumber and age.
+  """
+  createUser(
+    email: String!
+    username: String!
+    firstName: String!
+    lastName: String!
+    password: String!
+    phoneNumber: String
+    age: Int
+  ): User!
+
+  "Deletes a user by ID. Fails if the user has related reviews."
+  deleteUser(id: Int!): Boolean!
+}

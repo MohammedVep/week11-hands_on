@@ -1,0 +1,221 @@
+### -------------------------
+### AUTH
+### -------------------------
+
+### Register a new user
+POST http://localhost:3000/auth/register
+Content-Type: application/json
+
+{
+    "email": "newuser@example.com",
+    "username": "newuser",
+    "firstName": "New",
+    "lastName": "User",
+    "password": "Password1"
+}
+
+###
+### Login — captures the JWT token from the response automatically
+# @name login
+POST http://localhost:3000/auth/login
+Content-Type: application/json
+
+{
+    "email": "bob@example.com",
+    "password": "12345"
+}
+
+###
+# Use the token returned by the login request above in all subsequent requests.
+# After running login, the @token variable is populated automatically.
+@token = {{login.response.body.token}}
+
+### Logout (records audit log on server; delete the cookie client-side)
+POST http://localhost:3000/auth/logout
+Authorization: Bearer {{token}}
+
+###
+### Get current user
+GET http://localhost:3000/auth/me
+Authorization: Bearer {{token}}
+
+###
+### Change own password
+PATCH http://localhost:3000/auth/change-password
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "currentPassword": "12345",
+    "newPassword": "Test#123"
+}
+
+### -------------------------
+### USERS
+### -------------------------
+
+### List all users
+GET http://localhost:3000/users
+Authorization: Bearer {{token}}
+
+###
+### Get a single user
+GET http://localhost:3000/users/2
+Authorization: Bearer {{token}}
+
+###
+### Create a user (admin only)
+POST http://localhost:3000/users
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "email": "mike@example.com",
+    "username": "mike",
+    "firstName": "Mike",
+    "lastName": "Smith",
+    "password": "Password1"
+}
+
+###
+### Update a user's profile (admin or own profile)
+PATCH http://localhost:3000/users/3
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "firstName": "Bob",
+    "lastName": "Doe"
+}
+
+###
+### Reset a user's password (admin only — sets mustChangePassword=true)
+PATCH http://localhost:3000/users/2/password
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+    "newPassword": "TempPass1"
+}
+
+###
+### Delete a user (admin only)
+DELETE http://localhost:3000/users/2
+Authorization: Bearer {{token}}
+
+### -------------------------
+### REVIEWS
+### -------------------------
+
+### Get all reviews of a user (published + drafts)
+GET http://localhost:3000/users/2/reviews
+Authorization: Bearer {{token}}
+
+###
+### List all published reviews (with optional pagination)
+GET http://localhost:3000/reviews?skip=0&take=5
+Authorization: Bearer {{token}}
+
+###
+### Get a single review
+GET http://localhost:3000/reviews/1
+Authorization: Bearer {{token}}
+
+###
+### Delete a review (admin or own)
+DELETE http://localhost:3000/reviews/1
+Authorization: Bearer {{token}}
+
+### -------------------------
+### GraphQL
+### -------------------------
+
+### QUERIES
+
+### Get all users
+POST http://localhost:3000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "{ users { id email username firstName lastName } }"
+}
+
+###
+### Get a single user by id
+POST http://localhost:3000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "{ user(id: 3) { id email firstName lastName reviews { id reviewText published } } }"
+}
+
+###
+### Get a single user by id using variables
+POST http://localhost:3000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "query GetUser($id: Int!) { user(id: $id) { id email firstName } }",
+  "variables": { "id": 3 }
+}
+
+###
+### Get a user's draft reviews
+POST http://localhost:3000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "{ userDrafts(userId: 3) { id reviewText author { id firstName } } }"
+}
+
+###
+### Search reviews with string 'great'
+POST http://localhost:3000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "{ reviews(searchString: \"great\") { id reviewText author { username } } }"
+}
+
+###
+### Get a single review
+POST http://localhost:3000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "{ review(id: 1) { id reviewText published author { username } } }"
+}
+
+### MUTATIONS
+
+### Create a user (admin only)
+POST http://localhost:3000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "mutation CreateUser($email: String!, $username: String!, $firstName: String!, $lastName: String!, $password: String!) { createUser(email: $email, username: $username, firstName: $firstName, lastName: $lastName, password: $password) { id email username } }",
+  "variables": {
+    "email": "newgraphql@example.com",
+    "username": "newgql",
+    "firstName": "New",
+    "lastName": "User",
+    "password": "Password1"
+  }
+}
+
+###
+### Delete a user by id (admin only)
+POST http://localhost:3000/graphql
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "query": "mutation { deleteUser(id: 99) }"
+}

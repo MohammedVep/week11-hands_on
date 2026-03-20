@@ -1,0 +1,44 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client"
+  output   = "../prisma/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+model User {
+  id             Int             @id @default(autoincrement())
+  email          String          @unique
+  username       String          @db.VarChar(30)
+  firstName      String
+  lastName       String
+  phoneNumber    String?
+  password       String
+  role                Role            @default(USER)
+  mustChangePassword  Boolean         @default(false)
+  createdAt           DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt           DateTime        @updatedAt
+  reviews        Review[]
+  age            Int?
+}
+
+model Review {
+  id         Int      @id @default(autoincrement())
+  reviewTime DateTime @default(now())
+  reviewText String
+  published  Boolean  @default(false)
+  author     User?    @relation(fields: [authorId], references: [id])
+  authorId   Int
+}
