@@ -17,7 +17,7 @@ Content-Type: application/json
 ###
 ### Login — captures the JWT token from the response automatically
 # @name login
-POST http://localhost:3000/auth/login
+POST https://week11-hands-on.onrender.com/auth/login
 Content-Type: application/json
 
 {
@@ -55,7 +55,7 @@ Authorization: Bearer {{token}}
 ### -------------------------
 
 ### List all users
-GET http://localhost:3000/users
+GET https://week11-hands-on.onrender.com/users
 Authorization: Bearer {{token}}
 
 ###
